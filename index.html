@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVE &mdash; A Living Memory</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0c0a;
+    --bg2: #100f0c;
+    --border: #1e1c17;
+    --border2: #2a2820;
+    --border3: #3a3224;
+    --gold: #9a8c6a;
+    --gold-dim: #6b5f3e;
+    --gold-faint: #4a4030;
+    --gold-trace: #3a3020;
+    --text: #e8e4dc;
+    --text-mid: #c0b090;
+    --text-muted: #8a8070;
+    --text-dim: #706858;
+    --text-faint: #5a5040;
+    --text-trace: #3a3020;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-weight: 300;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 3rem;
+    background: rgba(13,12,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 0.5px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.1rem;
+    color: var(--gold-dim);
+    letter-spacing: 0.05em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    border-bottom: 0.5px solid var(--border2);
+    overflow: hidden;
+  }
+
+  .hero-grain {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(90,70,30,0.12) 0%, transparent 70%);
+    top: 20%; left: -10%;
+    pointer-events: none;
+  }
+
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(60,50,20,0.08) 0%, transparent 70%);
+    bottom: 10%; right: 5%;
+    pointer-events: none;
+  }
+
+  .hero-label {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-faint);
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .hero-title {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(5rem, 12vw, 9rem);
+    font-weight: 400;
+    line-height: 0.9;
+    color: var(--text);
+    position: relative;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.6rem;
+  }
+
+  .hero-subtitle {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(1.2rem, 3vw, 1.9rem);
+    font-style: italic;
+    color: var(--gold);
+    margin-bottom: 3.5rem;
+    position: relative;
+  }
+
+  .hero-desc {
+    max-width: 540px;
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.85;
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    position: relative;
+  }
+
+  .tag {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold-faint);
+    border: 0.5px solid var(--border3);
+    padding: 5px 14px;
+    border-radius: 1px;
+  }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 3rem;
+    border-bottom: 0.5px solid var(--border);
+    position: relative;
+  }
+
+  section.alt { background: var(--bg2); }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 3.5rem;
+  }
+
+  .section-title {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 2rem;
+  }
+
+  .section-title em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .body-text {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.9;
+    max-width: 640px;
+  }
+
+  .body-text strong {
+    color: var(--text-mid);
+    font-weight: 400;
+  }
+
+  .body-text em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .divider {
+    width: 36px;
+    height: 0.5px;
+    background: var(--border3);
+    margin: 2.5rem 0;
+  }
+
+  /* PULL QUOTE */
+  .pull {
+    font-family: 'EB Garamond', serif;
+    font-size: clamp(1.3rem, 2.8vw, 1.9rem);
+    font-style: italic;
+    color: var(--text-mid);
+    line-height: 1.55;
+    max-width: 560px;
+    margin: 3.5rem 0;
+    padding-left: 2rem;
+    border-left: 1px solid var(--border3);
+  }
+
+  /* JOURNEY STEPS */
+  .journey {
+    margin-top: 3.5rem;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 1.5rem;
+    padding: 2rem 0;
+    border-bottom: 0.5px solid var(--border);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+
+  .step.visible { opacity: 1; transform: none; }
+
+  .step-num {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.3rem;
+    color: var(--gold-faint);
+    padding-top: 2px;
+  }
+
+  .step-title {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.6rem;
+  }
+
+  .step-body {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.85;
+  }
+
+  /* TECH GRID */
+  .tech-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 3.5rem;
+  }
+
+  .tech-cell {
+    background: var(--bg);
+    padding: 1.75rem;
+  }
+
+  .tech-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 0.75rem;
+  }
+
+  .tech-value {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.75;
+  }
+
+  /* TWO-COL */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    margin-top: 3.5rem;
+  }
+
+  .col-head {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 1.25rem;
+  }
+
+  .col-body {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.9;
+  }
+
+  /* OUTCOMES */
+  .outcomes {
+    margin-top: 2.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .outcome {
+    font-size: 15px;
+    color: var(--text-muted);
+    padding-left: 1.5rem;
+    position: relative;
+    line-height: 1.7;
+  }
+
+  .outcome::before {
+    content: '\2014';
+    position: absolute;
+    left: 0;
+    color: var(--gold-faint);
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 5rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 2rem;
+    border-top: 0.5px solid var(--border);
+  }
+
+  .footer-title {
+    font-family: 'EB Garamond', serif;
+    font-size: 1.6rem;
+    color: var(--gold-faint);
+  }
+
+  .footer-meta {
+    font-size: 11px;
+    color: var(--text-trace);
+    text-align: right;
+    line-height: 2;
+    letter-spacing: 0.05em;
+  }
+
+  /* FADE IN */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  /* RESPONSIVE */
+  @media (max-width: 680px) {
+    nav { padding: 1.2rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero, section { padding-left: 1.5rem; padding-right: 1.5rem; }
+    .hero { padding-top: 6rem; }
+    .two-col { grid-template-columns: 1fr; gap: 2.5rem; }
+    footer { padding: 3rem 1.5rem; }
+    .footer-meta { text-align: left; }
+    .step { grid-template-columns: 40px 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">EVE</div>
+  <ul class="nav-links">
+    <li><a href="#concept">Concept</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#technology">Technology</a></li>
+    <li><a href="#relevance">Relevance</a></li>
+    <li><a href="#outcomes">Outcomes</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-grain"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-label">Project Proposal &nbsp;&middot;&nbsp; CultTech Lab 2026 &nbsp;&middot;&nbsp; Memory Track</div>
+  <h1 class="hero-title">EVE</h1>
+  <div class="hero-subtitle">A Living Memory</div>
+  <p class="hero-desc">
+    An AI-driven immersive experience that explores how cultural memory shapes identity
+    through the lens of female-centered narratives, one of the most deeply distorted layers
+    of collective memory.
+  </p>
+  <div class="hero-tags">
+    <span class="tag">Immersive Installation</span>
+    <span class="tag">AI &middot; LLM</span>
+    <span class="tag">Multimodal Interaction</span>
+    <span class="tag">Generative Storytelling</span>
+    <span class="tag">Cultural Memory</span>
+    <span class="tag">One-on-one Experience</span>
+  </div>
+</div>
+
+<!-- CONCEPT -->
+<section id="concept">
+  <div class="section-label">01 &nbsp;&mdash;&nbsp; Core Idea</div>
+  <h2 class="section-title fade-in">Memory is not a record.<br><em>It is a living force.</em></h2>
+  <p class="body-text fade-in">
+    This project approaches memory not as a static archive of the past, but as a living system
+    that continuously shapes perception, emotion, and identity.
+    <br><br>
+    It focuses on a specific and often invisible layer of memory: <strong>female-centered cultural narratives</strong>.
+    Across cultures, female archetypes have been shaped through stories of shame, control, and limitation.
+    These narratives continue to influence how identity is experienced today, often unconsciously.
+    <br><br>
+    Rather than analyzing these patterns, the project makes them <strong>experientially visible</strong>,
+    allowing participants to encounter how memory lives <em>through</em> them.
+  </p>
+
+  <div class="pull fade-in">
+    Based on the interpretation of the myth of Eve, we know for sure:<br>
+    What has been told as a fall<br>
+    can also be seen as curiosity.<br>
+    What has been framed as punishment<br>
+    can be experienced as the beginning of consciousness.
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience" class="alt">
+  <div class="section-label">02 &nbsp;&mdash;&nbsp; The Experience</div>
+  <h2 class="section-title fade-in">A one-on-one<br><em>immersive journey</em></h2>
+  <p class="body-text fade-in">
+    At the center of the experience is Eve: not as a figure of guilt or origin of sin, but as a reinterpreted archetype.
+    Eve meets the participant as a guide, gently destabilizing a fixed story.
+    The experience unfolds as five movements.
+  </p>
+
+  <div class="journey">
+    <div class="step">
+      <div class="step-num">I</div>
+      <div>
+        <div class="step-title">Encounter</div>
+        <div class="step-body">The participant enters an intimate space and meets Eve, who shares her perspective and opens a field of trust.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">II</div>
+      <div>
+        <div class="step-title">Expression</div>
+        <div class="step-body">The participant is invited to respond through voice, silence, or simple choices, expressing what is currently alive in them.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">III</div>
+      <div>
+        <div class="step-title">Reflection</div>
+        <div class="step-body">The system responds in real time, mirroring patterns in emotional tone, language, and expression.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">IV</div>
+      <div>
+        <div class="step-title">Revealing the field</div>
+        <div class="step-body">The participant enters a dynamic "memory field" — a visual and narrative landscape where personal experience is placed in relation to collective mythological patterns. Here, they may begin to sense that certain emotions or inner conflicts are not entirely personal, but shaped by inherited narratives.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">V</div>
+      <div>
+        <div class="step-title">Re-authoring</div>
+        <div class="step-body">The experience culminates in a personalized generative story. It is a short fable that reflects the participant's state while offering an alternative perspective. Rooted in archetypal narratives from Clarissa Pinkola Est&eacute;s' "Women Who Run With the Wolves", the story connects personal experience to deeper mythological patterns, opening space for a different way of seeing oneself.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TECHNOLOGY -->
+<section id="technology">
+  <div class="section-label">03 &nbsp;&mdash;&nbsp; AI Approach</div>
+  <h2 class="section-title fade-in">AI as a medium<br><em>for interaction with memory</em></h2>
+  <p class="body-text fade-in">
+    AI is used not as a tool for analysis, but as a medium for interaction with memory.
+    The system captures multimodal input: voice and language, emotional tone, biofeedback.
+    These inputs are interpreted as expressions of lived experience rather than data points.
+  </p>
+
+  <div class="tech-grid fade-in">
+    <div class="tech-cell">
+      <div class="tech-label">Input</div>
+      <div class="tech-value">Voice &amp; language<br>Emotional tone<br>Biofeedback</div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-label">Processing</div>
+      <div class="tech-value">Large Language Models<br>Real-time storytelling engine<br>Pattern recognition</div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-label">Memory field</div>
+      <div class="tech-value">Mythological corpus<br>Folk tales &amp; archetypes<br>Collective pattern mapping</div>
+    </div>
+    <div class="tech-cell">
+      <div class="tech-label">Output</div>
+      <div class="tech-value">Generative visual field<br>Narrative reflection<br>Personal story artifact</div>
+    </div>
+  </div>
+
+  <div class="divider" style="margin-top:3rem;"></div>
+  <p class="body-text fade-in">
+    The memory field is generated from a corpus of mythological narratives including
+    Clarissa Pinkola Est&eacute;s' <em>Women Who Run With the Wolves</em> and folk tales from different cultures.
+    Within this field, personal input is mapped against collective patterns.
+    The field functions as a living mirror, revealing how identity is shaped through both personal and inherited layers.
+  </p>
+</section>
+
+<!-- RELEVANCE -->
+<section id="relevance" class="alt">
+  <div class="section-label">04 &nbsp;&mdash;&nbsp; Relevance to the Challenge</div>
+  <h2 class="section-title fade-in">Memory as a<br><em>dynamic cultural process</em></h2>
+  <p class="body-text fade-in">
+    Female archetypes are among the most universally displaced cultural narratives,
+    carried across languages, geographies, and generations, distorted at each crossing.
+    EVE addresses this layer directly.
+  </p>
+
+  <div class="two-col fade-in">
+    <div>
+      <div class="col-head">What the challenge asks</div>
+      <p class="col-body">
+        Projects that apply AI to reconnect memory and cultural identity. Not nostalgia,
+        but work that engages the cultural and emotional consequences of fragmented identity.
+        Memory as a dynamic process shaped by relationships, context, time, and technology.
+      </p>
+    </div>
+    <div>
+      <div class="col-head">What EVE offers</div>
+      <p class="col-body">
+        EVE addresses one of the most universally fragmented layers of collective memory:
+        the inherited narratives shaping female identity across cultures.
+        Through AI, it makes these invisible architectures visible and experiential,
+        creating space for reconnection and re-authoring of inner narrative.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- OUTCOMES -->
+<section id="outcomes">
+  <div class="section-label">05 &nbsp;&mdash;&nbsp; Participant Outcomes</div>
+  <h2 class="section-title fade-in">A shift<br><em>in perception</em></h2>
+  <p class="body-text fade-in">
+    The project does not aim to fix or resolve memory.
+    Instead, it creates a shift in perception.
+  </p>
+
+  <div class="outcomes fade-in">
+    <div class="outcome">Not everything they experience is entirely "theirs"</div>
+    <div class="outcome">Internal narratives can be seen from multiple perspectives</div>
+    <div class="outcome">There is space to relate differently to what shapes them</div>
+  </div>
+
+  <div class="pull fade-in">
+    The outcome is subtle but tangible:<br>
+    a change in how one relates to thoughts, emotions, and identity.
+  </div>
+
+  <p class="body-text fade-in">
+    Each participant receives a personal narrative artifact (text, audio, or visual),
+    extending the experience beyond the installation.
+  </p>
+</section>
+
+<!-- WHY NOW -->
+<section id="why" class="alt">
+  <div class="section-label">06 &nbsp;&mdash;&nbsp; Why This Matters Now</div>
+  <h2 class="section-title fade-in">What are we made of<br><em>and what are we ready to question?</em></h2>
+  <p class="body-text fade-in">
+    Today, identity is increasingly shaped by invisible systems: algorithms, cultural narratives, and inherited patterns.
+    At the same time, AI is becoming a co-author of meaning.
+    <br><br>
+    By bringing hidden layers of memory into experience, this project opens a space for awareness, reflection,
+    and new forms of authorship in how identity is lived.
+  </p>
+
+  <div class="divider"></div>
+
+  <div class="col-head" style="margin-bottom:1.25rem;">Format</div>
+  <div class="outcomes fade-in">
+    <div class="outcome">Cinematic narrative</div>
+    <div class="outcome">AI-driven interaction</div>
+    <div class="outcome">Generative visual environment</div>
+    <div class="outcome">Spatial design focused on intimacy and presence</div>
+  </div>
+</section>
+
+<!-- ROADMAP -->
+<section id="roadmap">
+  <div class="section-label">07 &nbsp;&mdash;&nbsp; Development Roadmap</div>
+  <h2 class="section-title fade-in">From concept<br><em>to working prototype</em></h2>
+  <p class="body-text fade-in">Six phases of development during the Lab.</p>
+
+  <div class="journey">
+    <div class="step">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Core interaction flow</div>
+        <div class="step-body">Prototype the fundamental interaction sequence between participant and Eve.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">AI narrative engine</div>
+        <div class="step-body">Develop and test the narrative generation system with real participant inputs.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Visual language</div>
+        <div class="step-body">Design the visual and aesthetic language of the memory field.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Spatial prototype</div>
+        <div class="step-body">Build a low-fidelity spatial prototype of the installation environment.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">User testing</div>
+        <div class="step-body">Conduct testing with focus on emotional safety and clarity of experience.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">Working prototype</div>
+        <div class="step-body">Produce a fully working immersive prototype ready for showcase.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-title">EVE &mdash; A Living Memory</div>
+  <div class="footer-meta">
+    CultTech Lab 2026<br>
+    Memory Track<br>
+    Immersive Installation
+  </div>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in, .step').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
